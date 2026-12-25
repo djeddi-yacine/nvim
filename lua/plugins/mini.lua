@@ -308,8 +308,13 @@ local function available(module)
 end
 
 local function current_path()
-  local path = vim.api.nvim_buf_get_name(0)
-  return path ~= "" and path or vim.uv.cwd()
+  local buf = vim.api.nvim_get_current_buf()
+  local name = vim.api.nvim_buf_get_name(buf)
+  -- Terminal, help, prompt and other special buffers have no real file path.
+  if vim.bo[buf].buftype ~= "" or name == "" or name:match("^%a[%w+.-]*://") or vim.uv.fs_stat(name) == nil then
+    return vim.uv.cwd()
+  end
+  return name
 end
 
 local function open_files(path, branch)
