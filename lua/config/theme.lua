@@ -22,6 +22,7 @@ local function statusline_highlights(colors)
     ConfigTablineActive = { fg = colors.base, bg = colors.blue, bold = true },
     ConfigTablineInactive = { fg = colors.subtext1, bg = colors.mantle },
     ConfigTablineFill = { fg = colors.overlay0, bg = colors.base },
+    ConfigExplorerBackdrop = { fg = colors.none, bg = colors.mantle },
   }
 end
 
@@ -65,6 +66,7 @@ function M.apply()
   for group, target in pairs(links) do
     vim.api.nvim_set_hl(0, group, { link = target, bg = "none" })
   end
+  vim.api.nvim_set_hl(0, "ConfigExplorerBackdrop", { link = "NormalFloat" })
 end
 
 return M

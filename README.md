@@ -18,7 +18,7 @@ The status bar is the final terminal row, touching the terminal border. Neovim's
 
 | VS Code | Here |
 | --- | --- |
-| Explorer in a new workspace tab | `<Space>e` (mini.files) |
+| Explorer in the current tab | `<Space>e` (mini.files) |
 | Quick Open | `<Space>ff` (fuzzy mini.pick) |
 | Search in Files | `<Space>fg` (live ripgrep search) |
 | Open editors | `<Space>fb` or `[b` / `]b` |
@@ -45,7 +45,7 @@ Start in a project directory with `cd /path/to/project && nvim`, or open a proje
 | Switch back to the previous file | `Ctrl-6` (standard `Ctrl-^`) |
 | Close the current file buffer | `<Space>bd` or `:bdelete` |
 
-In a picker, `Ctrl-N` / `Ctrl-P` or arrow keys move through results, `Tab` toggles a preview, and `Shift-Tab` shows picker help. Enter opens a result in the current window; `Ctrl-S`, `Ctrl-V`, and `Ctrl-T` open it in a horizontal split, vertical split, or new tab. `Esc` closes the picker. File search includes dotfiles, respects `.gitignore`, and skips the `.git` directory. Text search uses ripgrep's normal ignore rules.
+Pickers open centred with the same double border and outer gap as the explorer. In a picker, `Ctrl-N` / `Ctrl-P` or arrow keys move through results, `Tab` toggles a preview, and `Shift-Tab` shows picker help. Enter opens a result in the current window; `Ctrl-S`, `Ctrl-V`, and `Ctrl-T` open it in a horizontal split, vertical split, or new tab. `Esc` closes the picker. File search includes dotfiles, respects `.gitignore`, and skips the `.git` directory. Text search uses ripgrep's normal ignore rules.
 
 ## Tabs as workspaces
 
@@ -53,7 +53,9 @@ A buffer is a file; a tabpage is a workspace containing one or more windows. The
 
 | Goal | Keys or command |
 | --- | --- |
-| Open the explorer in a new workspace tab | `<Space>e` |
+| Open the explorer in the current tab | `<Space>e` |
+| Open the explorer with every parent directory pane | `<Space>Ctrl-e` |
+| Open the explorer panes from the project root | `<Space>Shift-e` |
 | Open a picked file in a new tab | `<Space>ff`, then `Ctrl-T` on the result |
 | Open a picked buffer in a new tab | `<Space>fb`, then `Ctrl-T` on the result |
 | Duplicate the current buffer into a new tab | `:tab split` |
@@ -62,9 +64,9 @@ A buffer is a file; a tabpage is a workspace containing one or more windows. The
 | Next / previous tab (terminal shortcut) | `Ctrl-Shift-Right` / `Ctrl-Shift-Left` |
 | Close the current tab | `:tabclose` |
 
-The tabline labels each workspace with its tab number and up to the first two letters of its current filetype, such as `1:go`, `2:lu`, or `3:c`. A `+` marks a tab with unsaved changes in any visible buffer; no marker means those buffers are saved. A tab without a filetype displays `--`. Click a tab label to switch to it. `<Space>e` duplicates the current window as a new tab, then opens the explorer there. Press Enter on a file to open it in that tab; the original tab remains as it was. `<Space>fb` is still a temporary picker, while `Ctrl-T` opens the chosen buffer in its own tab.
+The tabline labels each workspace with its tab number and up to the first two letters of its current filetype, such as `1:go`, `2:lu`, or `3:c`. A `+` marks a tab with unsaved changes in any visible buffer; no marker means those buffers are saved. A tab without a filetype displays `--`. Click a tab label to switch to it. `<Space>e` opens the explorer centred in the current tab. Press Enter on a file to jump to the tab that already shows it, or open it in a new tab if none does; `Ctrl-Enter` replaces the current tab's file with the chosen one. `<Space>fb` is still a temporary picker, while `Ctrl-T` opens the chosen buffer in its own tab.
 
-`<Space>e` opens the file explorer in a new tab at the current file. Starting Neovim with a directory (for example, `nvim .`) opens the explorer directly. Use `j`/`k` to move, `l` to enter a directory or open a file while keeping the explorer open, `h` to go to the parent directory, Enter to open a file and close the explorer, and `Esc` to close it. `g?` shows its built-in help; `Esc` closes that help too. To create, rename, or delete files, edit their names or lines in the explorer and press `=` to review and confirm the changes. The explorer shows directories; the fuzzy picker is usually faster when you know part of a filename. In Neovim, a buffer is an open file; `:q` closes a window, while `:bdelete` removes its buffer from the open-file list.
+`<Space>Ctrl-e` opens the same explorer with every ancestor directory as its own pane, from `/` down to the file shown in the current tab; `<Space>Shift-e` does the same starting from the project root. `<Space>e` opens the file explorer centred in the current tab at the current file. Starting Neovim with a directory (for example, `nvim .`) opens the explorer directly. Use `j`/`k` to move, `l` to enter a directory or open a file while keeping the explorer open, `h` to go to the parent directory, Enter (or double-click) on a file to jump to the tab that already shows it or open it in a new tab, `Ctrl-Enter` to open the chosen file in the current tab replacing its current file, and `Esc` to close the explorer. While the explorer is open, `Ctrl-Alt-Left`/`Ctrl-Alt-Right` move between panes like `h`/`l`, and `Ctrl-Alt-Up`/`Ctrl-Alt-Down` move inside a pane like `k`/`j`. `g?` shows its built-in help; `Esc` closes that help too. To create, rename, or delete files, edit their names or lines in the explorer and press `=` to review and confirm the changes. The explorer shows directories; the fuzzy picker is usually faster when you know part of a filename. In Neovim, a buffer is an open file; `:q` closes a window, while `:bdelete` removes its buffer from the open-file list.
 
 If a buffer has unsaved edits, closing it with `<Space>bd` / `:bdelete` or exiting with `<Space>q` / `:q` asks whether to save, discard, or cancel. Switching between files keeps unsaved buffers open. The confirmation applies to standard Neovim commands too; `:q!` still explicitly discards changes.
 
@@ -94,7 +96,9 @@ The config also provides these shortcuts. Use the standard commands above whenev
 | `<Space>t` | Open a terminal in a new tab |
 | `Ctrl-PageUp`, `Ctrl-PageDown` | Scroll current buffer up or down one page |
 | `[b`, `]b` | Previous, next file buffer; skip directory and utility buffers |
-| `<Space>e` | File explorer in a new tab (`h` parent, `l` open, `Esc` close, `g?` help) |
+| `<Space>e` | File explorer in the current tab, centred (`h` parent, `l` open, `Enter` jump/open tab, `Ctrl-Enter` open in current tab, `Esc` close, `g?` help) |
+| `<Space>Ctrl-e` | File explorer with every parent directory from `/` down to the current file |
+| `<Space>Shift-e` | File explorer with parent directory panes from the project root to the current file |
 | `<Space>ff`, `<Space>fg`, `<Space>fb`, `<Space>fh` | Find files, search text, buffers, help |
 | `<Space>ld`, `<Space>lq`, `[d`, `]d` | Line diagnostics, all diagnostics, previous/next diagnostic |
 | `<Space>lf` | Format through the attached LSP |
