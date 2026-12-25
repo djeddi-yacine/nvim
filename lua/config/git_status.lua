@@ -94,9 +94,11 @@ function M.setup()
       M.refresh(event.buf or vim.api.nvim_get_current_buf(), true)
     end,
   })
-  vim.api.nvim_create_user_command("ConfigGitRefresh", function() M.refresh(nil, true) end, {
-    desc = "Refresh Git status for the current file",
-  })
+  local refresh = function()
+    M.refresh(nil, true)
+  end
+  vim.api.nvim_create_user_command("ConfigGitRefresh", refresh, { desc = "Refresh Git status for the current file" })
+  vim.api.nvim_create_user_command("Git", refresh, { desc = "Refresh Git status for the current file" })
   vim.defer_fn(function() M.refresh(nil, false) end, 150)
 end
 

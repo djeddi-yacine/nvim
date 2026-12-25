@@ -32,7 +32,7 @@ function M.run(cmd)
 end
 
 function M.setup()
-  vim.api.nvim_create_user_command("ConfigRun", function(opts)
+  local function run_command(opts)
     if vim.trim(opts.args) == "" then
       vim.ui.input({ prompt = "Run in current window: " }, function(input)
         if input ~= nil then
@@ -42,11 +42,14 @@ function M.setup()
       return
     end
     M.run(opts.args)
-  end, {
+  end
+  local spec = {
     nargs = "*",
     complete = "shellcmd",
     desc = "Replace the current window with a command's terminal output",
-  })
+  }
+  vim.api.nvim_create_user_command("ConfigRun", run_command, spec)
+  vim.api.nvim_create_user_command("Run", run_command, spec)
 end
 
 return M

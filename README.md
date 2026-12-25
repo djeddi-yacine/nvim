@@ -8,11 +8,11 @@ A small, modular Neovim configuration built mostly from Neovim's own APIs.
 nvim
 ```
 
-Use Neovim 0.12 or newer. Neovim 0.13 adds native multicursors; core editing, pickers, LSP, and this config's other features use the supported Neovim APIs. Clone this repository into the directory returned by `:echo stdpath('config')`. Run `:ConfigPluginsInstall` once to install the optional UI plugins. Startup never checks for updates; `:ConfigPluginsStatus` shows what is installed, and `:ConfigPluginsUpdate` checks for updates only when you invoke it.
+Use Neovim 0.12 or newer. Neovim 0.13 adds native multicursors; core editing, pickers, LSP, and this config's other features use the supported Neovim APIs. Clone this repository into the directory returned by `:echo stdpath('config')`. Run `:Plugins install` once to install the optional UI plugins. Startup never checks for updates; `:Plugins status` shows what is installed, and `:Plugins update` checks for updates only when you invoke it.
 
 The theme is Catppuccin Mocha. Editor and floating-window backgrounds are transparent, and popups use sharp square borders. The Catppuccin configuration lives in `lua/config/theme.lua`; set `theme = false` in `lua/plugins/settings.lua` to use the built-in fallback.
 
-The status bar is the final terminal row, touching the terminal border. Neovim's command line is collapsed until needed; partially typed commands appear in the status bar. The status bar separates its fields with `|` and colors them with the active theme. It shows mode, Git branch and change counts, file and modified state, diagnostics, attached LSP names, filetype, encoding, indentation (`S2` means two spaces; `T4` means a four-column tab setting), and a compact absolute `line:column` position. The editor uses relative line numbers; the cursor line is `0`, and the status bar shows the absolute line. It omits the file's line-ending label (`unix`, `dos`, etc.). `+` is staged files, `~` is unstaged files, `?` is untracked files, and arrows show commits ahead or behind upstream. It hides less essential details in narrow windows. Git status comes from one asynchronous, cached command after launch in a repo and on save or focus; it never runs on every status bar redraw or blocks startup. Run `:ConfigGitRefresh` if you need an immediate update. Its implementation is in `lua/config/git_status.lua`; remove its `setup()` call in `init.lua` to disable it.
+The status bar is the final terminal row, touching the terminal border. Neovim's command line is collapsed until needed; partially typed commands appear in the status bar. The status bar separates its fields with `|` and colors them with the active theme. It shows mode, Git branch and change counts, file and modified state, diagnostics, attached LSP names, filetype, encoding, indentation (`S2` means two spaces; `T4` means a four-column tab setting), and a compact absolute `line:column` position. The editor uses relative line numbers; the cursor line is `0`, and the status bar shows the absolute line. It omits the file's line-ending label (`unix`, `dos`, etc.). `+` is staged files, `~` is unstaged files, `?` is untracked files, and arrows show commits ahead or behind upstream. It hides less essential details in narrow windows. Git status comes from one asynchronous, cached command after launch in a repo and on save or focus; it never runs on every status bar redraw or blocks startup. Run `:Git` if you need an immediate update. Its implementation is in `lua/config/git_status.lua`; remove its `setup()` call in `init.lua` to disable it.
 
 ## Think of it like VS Code
 
@@ -22,8 +22,8 @@ The status bar is the final terminal row, touching the terminal border. Neovim's
 | Quick Open | `<Space>ff` (fuzzy mini.pick) |
 | Search in Files | `<Space>fg` (live ripgrep search) |
 | Open editors | `<Space>fb` or `[b` / `]b` |
-| Extensions | `lua/plugins/` and `:ConfigPluginsInstall` |
-| Language extensions | `lua/languages/` and `:ConfigLangEnable` |
+| Extensions | `lua/plugins/` and `:Plugins install` |
+| Language extensions | `lua/languages/` and `:Lang` |
 | Problems | `<Space>lq` or `<Space>ld` |
 | Go to definition | `gd` after LSP attaches |
 | Format document | `<Space>lf` |
@@ -111,7 +111,7 @@ Inside a picker, type to filter, Enter to open, and Escape to close. Once an LSP
 
 From Normal mode, `<Space>t` opens a disposable terminal in its own tab. `:terminal` opens one in the current window; `:vsplit | terminal` opens one beside your file. Type shell commands normally while in Terminal mode. Press `Esc Esc` to return to Normal mode (the native sequence is `Ctrl-\\` then `Ctrl-N`). From there, `Ctrl-W h/j/k/l` moves between windows, and `i` returns to the terminal's input. Use `gt` / `gT` or `Ctrl-Shift-Left/Right` to switch tabs. Type `exit` at the shell prompt to stop the shell. `<Space>q` or `<Space>bd` closes the terminal immediately; terminal buffers are disposable and do not ask about saving. `:q` closes only the current window. To run one shell command without a terminal buffer, use `:!command`.
 
-To replace the current window's content with a command's output, run `:ConfigRun <command>`. It opens a terminal buffer over the current window, so interactive TUI programs such as `leaf` render properly; `%` expands to the current file's path (for example `:ConfigRun leaf %`). Closing that terminal buffer with `<Space>q` or `<Space>bd` returns to the previous buffer. `:ConfigRun` with no arguments prompts for the command.
+To replace the current window's content with a command's output, run `:Run <command>`. It opens a terminal buffer over the current window, so interactive TUI programs such as `leaf` render properly; `%` expands to the current file's path (for example `:Run leaf %`). Closing that terminal buffer with `<Space>q` or `<Space>bd` returns to the previous buffer. `:Run` with no arguments prompts for the command.
 
 ## Native multicursors
 
@@ -125,18 +125,22 @@ No multicursor plugin is installed. These are Neovim 0.13's built-in keys:
 
 ## Language switches
 
-All five language servers are **off by default** in [`lua/languages/settings.lua`](lua/languages/settings.lua). Syntax coloring and normal editing still work when a server is off.
+All language servers are **off by default** in [`lua/languages/settings.lua`](lua/languages/settings.lua). Enable one with `:Lang c` for the current session, or set `c = true` there for every future launch. Syntax coloring and normal editing still work when a server is off. `:Lang <name>` toggles a language, `:Lang on|off <name>` sets it explicitly, and `:Lang` lists all switches and executables. Command names start with a capital letter; the older `:Config…` names still work.
 
 For the current session:
 
 ```vim
-:ConfigLangEnable go
-:ConfigLangDisable go
-:ConfigLangEnable c
-:ConfigLangEnable dart
-:ConfigLangEnable buf
-:ConfigLangEnable lua
-:ConfigLanguages
+:Lang go
+:Lang off go
+:Lang c
+:Lang rust
+:Lang verus
+:Lang lean
+:Lang python
+:Lang dart
+:Lang buf
+:Lang lua
+:Lang
 ```
 
 For every future launch, change the corresponding `false` to `true` in `lua/languages/settings.lua`, then restart Neovim. Each server's command and root rules live in its own file under `lua/languages/`.
@@ -145,17 +149,25 @@ For every future launch, change the corresponding `false` to `true` in `lua/lang
 | --- | --- | --- |
 | `go` | `gopls` | Go files and Go module files |
 | `c` | `clangd` | C, C++, Objective-C |
+| `rust` | `rust-analyzer` | Rust files |
+| `verus` | `verus-analyzer` | Verus projects (Rust files; use instead of `rust`) |
+| `lean` | `lake serve` | Lean 4 files |
+| `python` | `ty server`, `ruff server` | Python files |
 | `dart` | `dart language-server --protocol=lsp` | Dart |
 | `buf` | `buf lsp serve` | `.proto` and Buf configuration files |
 | `lua` | `lua-language-server` | Lua files, including this Neovim config |
 
 This config does not install or update language servers. Install the executable for each language and make sure it is on `PATH` before enabling that language. Buf uses its CLI language server, so it provides navigation, completion, formatting, and lint diagnostics through one process. Formatting is manual with `<Space>lf`; saving a file does not launch a formatter.
 
+The C setup runs `clangd` with background indexing, clang-tidy diagnostics, detailed completion, no automatic `#include` insertion, persistent PCH caching in memory, and enables inlay hints on attach. It looks for a project root at `compile_commands.json`, `compile_flags.txt`, `.clangd`, `CMakeLists.txt`, `meson.build`, `Makefile`, or `.git`. For a Makefile project, generate `compile_commands.json` with `bear -- make`; for CMake use `cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
+
+The Rust setup runs `rust-analyzer` with clippy as the on-save check and enables inlay hints; roots are `Cargo.toml`, `rust-project.json`, or `.git`. Install it with `rustup component add rust-analyzer` for the active toolchain. The `verus` switch runs `verus-analyzer` (the experimental Verus fork of rust-analyzer) with `VERUS_BINARY_PATH` pointing at the `verus` executable; it targets `.rs` files too, so enable `verus` instead of `rust` for Verus projects. The Lean 4 setup runs `lake serve` and roots at `lakefile.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json`, or `.git`. The Python setup enables `ty server` (type checking) and `ruff server` (lint and formatting) together, rooted at `pyproject.toml`, `uv.lock`, `ty.toml`, `ruff.toml`, `.ruff.toml`, or `.git`. For uv projects run `uv sync` to create the project `.venv`; `ty` discovers it automatically and `ruff` reads its configuration from `pyproject.toml` or `ruff.toml`.
+
 ## Development workflow
 
 An LSP server is a separate program that understands a project. Once you enable a language and open a matching file, Neovim starts that server and shows its name in the status line. It provides navigation, completion, code actions, formatting, and live diagnostics according to the server's capabilities. A diagnostic is an error, warning, or hint shown in the sign column and status line; it does not necessarily replace a full project build or lint command.
 
-For example, open a Go project with `nvim main.go`, run `:ConfigLangEnable go`, then check `:checkhealth vim.lsp` if `gopls` does not attach. The server needs a matching filetype and a project root marker such as `go.mod`. `:ConfigLanguages` shows which language switches and executables are available. Enable only the languages you use; switches entered as commands last for the current Neovim session.
+For example, open a Go project with `nvim main.go`, run `:Lang go`, then check `:checkhealth vim.lsp` if `gopls` does not attach. The server needs a matching filetype and a project root marker such as `go.mod`. `:Lang` shows which language switches and executables are available. Enable only the languages you use; switches entered as commands last for the current Neovim session.
 
 | Task | Keys or command | VS Code equivalent |
 | --- | --- | --- |
