@@ -111,6 +111,8 @@ Inside a picker, type to filter, Enter to open, and Escape to close. Once an LSP
 
 From Normal mode, `<Space>t` opens a disposable terminal in its own tab. `:terminal` opens one in the current window; `:vsplit | terminal` opens one beside your file. Type shell commands normally while in Terminal mode. Press `Esc Esc` to return to Normal mode (the native sequence is `Ctrl-\\` then `Ctrl-N`). From there, `Ctrl-W h/j/k/l` moves between windows, and `i` returns to the terminal's input. Use `gt` / `gT` or `Ctrl-Shift-Left/Right` to switch tabs. Type `exit` at the shell prompt to stop the shell. `<Space>q` or `<Space>bd` closes the terminal immediately; terminal buffers are disposable and do not ask about saving. `:q` closes only the current window. To run one shell command without a terminal buffer, use `:!command`.
 
+To replace the current window's content with a command's output, run `:ConfigRun <command>`. It opens a terminal buffer over the current window, so interactive TUI programs such as `leaf` render properly; `%` expands to the current file's path (for example `:ConfigRun leaf %`). Closing that terminal buffer with `<Space>q` or `<Space>bd` returns to the previous buffer. `:ConfigRun` with no arguments prompts for the command.
+
 ## Native multicursors
 
 No multicursor plugin is installed. These are Neovim 0.13's built-in keys:
